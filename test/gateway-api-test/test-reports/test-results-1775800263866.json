@@ -1,0 +1,215 @@
+{
+  "timestamp": "2026-04-10T05:51:03.866Z",
+  "gateway": "ws://localhost:18789",
+  "summary": {
+    "total": 34,
+    "passed": 34,
+    "failed": 0
+  },
+  "results": [
+    {
+      "name": "health",
+      "method": "health",
+      "passed": true,
+      "duration": 3
+    },
+    {
+      "name": "status",
+      "method": "status",
+      "passed": true,
+      "duration": 7
+    },
+    {
+      "name": "gateway.identity.get",
+      "method": "gateway.identity.get",
+      "passed": true,
+      "duration": 0
+    },
+    {
+      "name": "system-presence",
+      "method": "system-presence",
+      "passed": true,
+      "duration": 0
+    },
+    {
+      "name": "sessions.list",
+      "method": "sessions.list",
+      "passed": true,
+      "duration": 16
+    },
+    {
+      "name": "sessions.preview",
+      "method": "sessions.preview",
+      "passed": true,
+      "duration": 12
+    },
+    {
+      "name": "sessions.usage",
+      "method": "sessions.usage",
+      "passed": true,
+      "duration": 116
+    },
+    {
+      "name": "chat.history",
+      "method": "chat.history",
+      "passed": true,
+      "duration": 2
+    },
+    {
+      "name": "agents.list",
+      "method": "agents.list",
+      "passed": true,
+      "duration": 0
+    },
+    {
+      "name": "agents.files.list",
+      "method": "agents.files.list",
+      "passed": true,
+      "duration": 3
+    },
+    {
+      "name": "agent.identity.get",
+      "method": "agent.identity.get",
+      "passed": true,
+      "duration": 0
+    },
+    {
+      "name": "models.list",
+      "method": "models.list",
+      "passed": true,
+      "duration": 1
+    },
+    {
+      "name": "tools.catalog",
+      "method": "tools.catalog",
+      "passed": true,
+      "duration": 50
+    },
+    {
+      "name": "tools.effective",
+      "method": "tools.effective",
+      "passed": true,
+      "duration": 122
+    },
+    {
+      "name": "skills.status",
+      "method": "skills.status",
+      "passed": true,
+      "duration": 66
+    },
+    {
+      "name": "channels.status",
+      "method": "channels.status",
+      "passed": true,
+      "duration": 2
+    },
+    {
+      "name": "config.get",
+      "method": "config.get",
+      "passed": true,
+      "duration": 37
+    },
+    {
+      "name": "config.schema",
+      "method": "config.schema",
+      "passed": true,
+      "duration": 36
+    },
+    {
+      "name": "config.schema.lookup",
+      "method": "config.schema.lookup",
+      "passed": true,
+      "duration": 42
+    },
+    {
+      "name": "cron.list",
+      "method": "cron.list",
+      "passed": true,
+      "duration": 0
+    },
+    {
+      "name": "tts.status",
+      "method": "tts.status",
+      "passed": true,
+      "duration": 0
+    },
+    {
+      "name": "tts.providers",
+      "method": "tts.providers",
+      "passed": true,
+      "duration": 1
+    },
+    {
+      "name": "talk.config",
+      "method": "talk.config",
+      "passed": true,
+      "duration": 3
+    },
+    {
+      "name": "device.pair.list",
+      "method": "device.pair.list",
+      "passed": true,
+      "duration": 0
+    },
+    {
+      "name": "node.list",
+      "method": "node.list",
+      "passed": true,
+      "duration": 1
+    },
+    {
+      "name": "node.pair.list",
+      "method": "node.pair.list",
+      "passed": true,
+      "duration": 0
+    },
+    {
+      "name": "exec.approvals.get",
+      "method": "exec.approvals.get",
+      "passed": true,
+      "duration": 2
+    },
+    {
+      "name": "secrets.reload",
+      "method": "secrets.reload",
+      "passed": true,
+      "duration": 5
+    },
+    {
+      "name": "update.run",
+      "method": "update.run",
+      "passed": true,
+      "duration": 243
+    },
+    {
+      "name": "logs.tail",
+      "method": "logs.tail",
+      "passed": true,
+      "duration": 1
+    },
+    {
+      "name": "usage.status",
+      "method": "usage.status",
+      "passed": true,
+      "duration": 611
+    },
+    {
+      "name": "doctor.memory.status",
+      "method": "doctor.memory.status",
+      "passed": true,
+      "duration": 74
+    },
+    {
+      "name": "voicewake.get",
+      "method": "voicewake.get",
+      "passed": true,
+      "duration": 1
+    },
+    {
+      "name": "last-heartbeat",
+      "method": "last-heartbeat",
+      "passed": true,
+      "duration": 0
+    }
+  ]
+}
