@@ -1,0 +1,22 @@
+{
+  "name": "@openclaw/gateway-api-tester",
+  "version": "1.0.0",
+  "description": "OpenClaw Gateway API Testing Framework",
+  "type": "module",
+  "scripts": {
+    "test": "tsx gateway-api-tester.ts",
+    "test:ci": "tsx gateway-api-tester.ts ws://localhost:18789",
+    "test:vitest": "vitest run --config vitest.config.ts",
+    "report": "tsx gateway-api-report.ts",
+    "serve": "npx serve ."
+  },
+  "dependencies": {
+    "ws": "^8.20.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "@types/ws": "^8.5.10",
+    "tsx": "^4.21.0",
+    "vitest": "^4.1.4"
+  }
+}

@@ -1,0 +1,262 @@
+{
+  "timestamp": "2026-04-09T19:21:23.152Z",
+  "gateway": "ws://localhost:18789",
+  "summary": {
+    "total": 36,
+    "passed": 1,
+    "failed": 35
+  },
+  "results": [
+    {
+      "name": "health",
+      "method": "health",
+      "passed": true,
+      "duration": 5
+    },
+    {
+      "name": "status",
+      "method": "status",
+      "passed": false,
+      "duration": 2,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "gateway.identity.get",
+      "method": "gateway.identity.get",
+      "passed": false,
+      "duration": 1,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "system-presence",
+      "method": "system-presence",
+      "passed": false,
+      "duration": 0,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "sessions.list",
+      "method": "sessions.list",
+      "passed": false,
+      "duration": 0,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "sessions.preview",
+      "method": "sessions.preview",
+      "passed": false,
+      "duration": 1,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "sessions.usage",
+      "method": "sessions.usage",
+      "passed": false,
+      "duration": 0,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "chat.history",
+      "method": "chat.history",
+      "passed": false,
+      "duration": 0,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "agents.list",
+      "method": "agents.list",
+      "passed": false,
+      "duration": 1,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "agents.files.list",
+      "method": "agents.files.list",
+      "passed": false,
+      "duration": 0,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "agent.identity.get",
+      "method": "agent.identity.get",
+      "passed": false,
+      "duration": 1,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "models.list",
+      "method": "models.list",
+      "passed": false,
+      "duration": 0,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "tools.catalog",
+      "method": "tools.catalog",
+      "passed": false,
+      "duration": 0,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "tools.effective",
+      "method": "tools.effective",
+      "passed": false,
+      "duration": 0,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "skills.status",
+      "method": "skills.status",
+      "passed": false,
+      "duration": 1,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "skills.bins",
+      "method": "skills.bins",
+      "passed": false,
+      "duration": 0,
+      "error": "unauthorized role: operator"
+    },
+    {
+      "name": "channels.status",
+      "method": "channels.status",
+      "passed": false,
+      "duration": 0,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "config.get",
+      "method": "config.get",
+      "passed": false,
+      "duration": 1,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "config.schema",
+      "method": "config.schema",
+      "passed": false,
+      "duration": 1,
+      "error": "missing scope: operator.admin"
+    },
+    {
+      "name": "config.schema.lookup",
+      "method": "config.schema.lookup",
+      "passed": false,
+      "duration": 1,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "cron.list",
+      "method": "cron.list",
+      "passed": false,
+      "duration": 0,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "tts.status",
+      "method": "tts.status",
+      "passed": false,
+      "duration": 0,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "tts.providers",
+      "method": "tts.providers",
+      "passed": false,
+      "duration": 0,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "talk.config",
+      "method": "talk.config",
+      "passed": false,
+      "duration": 1,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "device.pair.list",
+      "method": "device.pair.list",
+      "passed": false,
+      "duration": 0,
+      "error": "missing scope: operator.pairing"
+    },
+    {
+      "name": "node.list",
+      "method": "node.list",
+      "passed": false,
+      "duration": 0,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "node.pair.list",
+      "method": "node.pair.list",
+      "passed": false,
+      "duration": 0,
+      "error": "missing scope: operator.pairing"
+    },
+    {
+      "name": "exec.approvals.get",
+      "method": "exec.approvals.get",
+      "passed": false,
+      "duration": 1,
+      "error": "missing scope: operator.admin"
+    },
+    {
+      "name": "secrets.reload",
+      "method": "secrets.reload",
+      "passed": false,
+      "duration": 0,
+      "error": "missing scope: operator.admin"
+    },
+    {
+      "name": "wizard.status",
+      "method": "wizard.status",
+      "passed": false,
+      "duration": 1,
+      "error": "missing scope: operator.admin"
+    },
+    {
+      "name": "update.run",
+      "method": "update.run",
+      "passed": false,
+      "duration": 0,
+      "error": "missing scope: operator.admin"
+    },
+    {
+      "name": "logs.tail",
+      "method": "logs.tail",
+      "passed": false,
+      "duration": 0,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "usage.status",
+      "method": "usage.status",
+      "passed": false,
+      "duration": 0,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "doctor.memory.status",
+      "method": "doctor.memory.status",
+      "passed": false,
+      "duration": 1,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "voicewake.get",
+      "method": "voicewake.get",
+      "passed": false,
+      "duration": 0,
+      "error": "missing scope: operator.read"
+    },
+    {
+      "name": "last-heartbeat",
+      "method": "last-heartbeat",
+      "passed": false,
+      "duration": 0,
+      "error": "missing scope: operator.read"
+    }
+  ]
+}
