@@ -1,686 +1,491 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OpenClaw Gateway API Tester</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
-  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <style>
-    :root {
-      --oc-primary: #6366f1;
-      --oc-success: #22c55e;
-      --oc-danger: #ef4444;
-      --oc-warning: #f59e0b;
-      --oc-info: #3b82f6;
-      --oc-bg: #f8fafc;
-    }
-    
-    body {
-      background: var(--oc-bg);
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    }
-    
-    .navbar {
-      background: linear-gradient(135deg, var(--oc-primary) 0%, #8b5cf6 100%);
-    }
-    
-    .card {
-      border: none;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-      border-radius: 12px;
-    }
-    
-    .card-header {
-      background: white;
-      border-bottom: 1px solid #e2e8f0;
-      font-weight: 600;
-    }
-    
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-    
-    .status-connected { background: var(--oc-success); }
-    .status-disconnected { background: var(--oc-danger); }
-    
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
-    }
-    
-    .status-connecting { background: var(--oc-warning); animation: pulse 1s infinite; }
-    
-    .method-list {
-      max-height: 500px;
-      overflow-y: auto;
-    }
-    
-    .method-item {
-      cursor: pointer;
-      transition: all 0.2s;
-      border-left: 3px solid transparent;
-      padding: 8px 12px;
-    }
-    
-    .method-item:hover {
-      background: #f1f5f9;
-      border-left-color: var(--oc-primary);
-    }
-    
-    .method-item.selected {
-      background: #e0e7ff;
-      border-left-color: var(--oc-primary);
-    }
-    
-    .response-panel {
-      max-height: 400px;
-      overflow-y: auto;
-      background: #1e293b;
-      color: #e2e8f0;
-      border-radius: 8px;
-      padding: 16px;
-      font-family: 'Monaco', 'Menlo', monospace;
-      font-size: 13px;
-    }
-    
-    .json-key { color: #93c5fd; }
-    .json-string { color: #86efac; }
-    .json-number { color: #fcd34d; }
-    .json-boolean { color: #f9a8d4; }
-    .json-null { color: #94a3b8; }
-    
-    .sidebar { position: sticky; top: 20px; }
-    .response-success { border-left: 4px solid var(--oc-success); }
-    .response-error { border-left: 4px solid var(--oc-danger); }
-    
-    .loading-spinner {
-      width: 20px;
-      height: 20px;
-      border: 2px solid #e2e8f0;
-      border-top-color: var(--oc-primary);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      display: inline-block;
-    }
-    
-    @keyframes spin { to { transform: rotate(360deg); } }
-    
-    .category-header {
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #64748b;
-      margin-bottom: 8px;
-      padding: 8px 12px 4px;
-    }
-    
-    .quick-btn {
-      white-space: nowrap;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenClaw Gateway API Tester</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0f2f5;color:#1a1a2e}
+.navbar{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;padding:12px 24px;display:flex;justify-content:space-between;align-items:center}
+.navbar h1{font-size:18px;font-weight:600}
+.badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:500}
+.badge-ok{background:#22c55e;color:#fff}
+.badge-err{background:#ef4444;color:#fff}
+.badge-off{background:#94a3b8;color:#fff}
+.container{display:flex;gap:16px;padding:16px;height:calc(100vh - 52px)}
+.sidebar{width:280px;min-width:280px;background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.1);display:flex;flex-direction:column;overflow:hidden}
+.sidebar-header{padding:12px;border-bottom:1px solid #e2e8f0}
+.sidebar-header input{width:100%;padding:8px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none}
+.sidebar-header input:focus{border-color:#6366f1}
+.method-list{flex:1;overflow-y:auto;padding:4px 0}
+.cat-label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#64748b;padding:10px 14px 4px;font-weight:600}
+.method-item{padding:6px 14px;cursor:pointer;font-family:monospace;font-size:13px;border-left:3px solid transparent;transition:all .15s}
+.method-item:hover{background:#f1f5f9;border-left-color:#6366f1}
+.method-item.active{background:#e0e7ff;border-left-color:#6366f1;font-weight:600}
+.main{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.1);overflow:hidden}
+.card-header{padding:12px 16px;border-bottom:1px solid #e2e8f0;font-weight:600;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.card-body{padding:16px}
+.tabs{display:flex;gap:0;border-bottom:1px solid #e2e8f0;margin-bottom:12px}
+.tab{padding:8px 16px;cursor:pointer;font-size:13px;border-bottom:2px solid transparent;color:#64748b}
+.tab:hover{color:#6366f1}
+.tab.active{color:#6366f1;border-bottom-color:#6366f1;font-weight:600}
+textarea{width:100%;border:1px solid #e2e8f0;border-radius:8px;padding:12px;font-family:'Monaco','Menlo',monospace;font-size:13px;resize:vertical;outline:none;min-height:180px}
+textarea:focus{border-color:#6366f1}
+.response-box{background:#1e293b;color:#e2e8f0;border-radius:8px;padding:16px;font-family:'Monaco','Menlo',monospace;font-size:13px;max-height:400px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.response-box.ok{border-left:4px solid #22c55e}
+.response-box.err{border-left:4px solid #ef4444}
+.btn{padding:8px 18px;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;transition:all .15s}
+.btn-primary{background:#6366f1;color:#fff}
+.btn-primary:hover{background:#4f46e5}
+.btn-primary:disabled{background:#a5b4fc;cursor:not-allowed}
+.btn-outline{background:transparent;border:1px solid #e2e8f0;color:#475569}
+.btn-outline:hover{background:#f1f5f9}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-danger{background:#ef4444;color:#fff}
+.btn-danger:hover{background:#dc2626}
+.quick-bar{display:flex;flex-wrap:wrap;gap:6px}
+.info-bar{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:8px 12px;font-size:12px;color:#1e40af;margin-bottom:8px}
+.history-item{padding:8px 12px;border-bottom:1px solid #f1f5f9;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.history-item:hover{background:#f8fafc}
+.history-item code{font-size:13px;color:#6366f1}
+.connect-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100}
+.connect-card{background:#fff;border-radius:16px;padding:32px;width:420px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.connect-card h2{margin-bottom:20px;font-size:20px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:13px;font-weight:500;margin-bottom:4px;color:#475569}
+.form-group input{width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;outline:none}
+.form-group input:focus{border-color:#6366f1}
+.alert{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:12px}
+.alert-err{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.alert-info{background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe}
+.json-key{color:#93c5fd}.json-str{color:#86efac}.json-num{color:#fcd34d}.json-bool{color:#f9a8d4}.json-null{color:#94a3b8}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+.dot-on{background:#22c55e}.dot-off{background:#ef4444}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner{width:16px;height:16px;border:2px solid #e2e8f0;border-top-color:#6366f1;border-radius:50%;animation:spin .6s linear infinite;display:inline-block;vertical-align:middle;margin-right:6px}
+</style>
 </head>
 <body>
-  <div id="root"></div>
-  
-  <script type="text/babel">
-const { useState, useCallback } = React;
 
-// ============================================================================
-// API Categories
-// ============================================================================
+<div id="app"></div>
 
-const API_CATEGORIES = {
-  SYSTEM: {
-    name: 'System',
-    icon: 'bi-gear',
-    methods: ['health', 'status', 'gateway.identity.get', 'system-presence', 'system-event']
-  },
-  SESSIONS: {
-    name: 'Sessions',
-    icon: 'bi-chat-left-text',
-    methods: [
-      'sessions.list', 'sessions.create', 'sessions.get', 'sessions.send',
-      'sessions.subscribe', 'sessions.unsubscribe', 'sessions.preview', 'sessions.resolve',
-      'sessions.abort', 'sessions.patch', 'sessions.reset', 'sessions.delete',
-      'sessions.compact', 'sessions.usage'
-    ]
-  },
-  CHAT: {
-    name: 'Chat',
-    icon: 'bi-chat-dots',
-    methods: ['chat.send', 'chat.abort', 'chat.history', 'chat.inject']
-  },
-  AGENTS: {
-    name: 'Agents',
-    icon: 'bi-robot',
-    methods: [
-      'agents.list', 'agents.create', 'agents.update', 'agents.delete',
-      'agents.files.list', 'agents.files.get', 'agents.files.set',
-      'agent.identity.get', 'agent.wait', 'agent'
-    ]
-  },
-  MODELS: { name: 'Models', icon: 'bi-cpu', methods: ['models.list'] },
-  TOOLS: { name: 'Tools', icon: 'bi-tools', methods: ['tools.catalog', 'tools.effective'] },
-  SKILLS: {
-    name: 'Skills', icon: 'bi-lightning',
-    methods: ['skills.status', 'skills.search', 'skills.detail', 'skills.bins', 'skills.install', 'skills.update']
-  },
-  CHANNELS: { name: 'Channels', icon: 'bi-broadcast', methods: ['channels.status', 'channels.logout'] },
-  CONFIG: {
-    name: 'Config', icon: 'bi-sliders',
-    methods: ['config.get', 'config.set', 'config.patch', 'config.apply', 'config.schema', 'config.schema.lookup']
-  },
-  CRON: {
-    name: 'Cron', icon: 'bi-clock',
-    methods: ['cron.list', 'cron.status', 'cron.add', 'cron.update', 'cron.remove', 'cron.run', 'cron.runs']
-  },
-  TTS: {
-    name: 'TTS', icon: 'bi-megaphone',
-    methods: ['tts.status', 'tts.providers', 'tts.enable', 'tts.disable', 'tts.convert', 'tts.setProvider']
-  },
-  TALK: { name: 'Talk', icon: 'bi-mic', methods: ['talk.config', 'talk.speak', 'talk.mode'] },
-  DEVICES: {
-    name: 'Devices', icon: 'bi-phone',
-    methods: ['device.pair.list', 'device.pair.approve', 'device.pair.reject', 'device.pair.remove', 'device.token.rotate', 'device.token.revoke']
-  },
-  NODES: {
-    name: 'Nodes', icon: 'bi-diagram-3',
-    methods: ['node.pair.request', 'node.pair.list', 'node.pair.approve', 'node.pair.reject', 'node.pair.verify',
-              'node.list', 'node.describe', 'node.rename', 'node.invoke', 'node.invoke.result', 'node.event',
-              'node.pending.drain', 'node.pending.enqueue', 'node.pending.pull', 'node.pending.ack', 'node.canvas.capability.refresh']
-  },
-  APPROVALS: {
-    name: 'Approvals', icon: 'bi-shield-check',
-    methods: ['exec.approvals.get', 'exec.approvals.set', 'exec.approval.request', 'exec.approval.waitDecision', 'exec.approval.resolve',
-              'exec.approvals.node.get', 'exec.approvals.node.set', 'plugin.approval.request', 'plugin.approval.waitDecision', 'plugin.approval.resolve']
-  },
-  SECRETS: { name: 'Secrets', icon: 'bi-key', methods: ['secrets.reload', 'secrets.resolve'] },
-  WIZARD: { name: 'Wizard', icon: 'bi-magic', methods: ['wizard.start', 'wizard.next', 'wizard.cancel', 'wizard.status'] },
-  UPDATE: { name: 'Update', icon: 'bi-arrow-repeat', methods: ['update.run'] },
-  LOGS: { name: 'Logs', icon: 'bi-file-earmark-text', methods: ['logs.tail', 'voicewake.get', 'voicewake.set'] },
-  SEND: { name: 'Send', icon: 'bi-send', methods: ['send', 'wake'] },
-  DOCTOR: { name: 'Doctor', icon: 'bi-heart-pulse', methods: ['doctor.memory.status'] },
-  USAGE: { name: 'Usage', icon: 'bi-graph-up', methods: ['usage.status', 'usage.cost'] }
+<script>
+// === API Categories ===
+const CATS = {
+  System: ['health','status','gateway.identity.get','system-presence','last-heartbeat'],
+  Sessions: ['sessions.list','sessions.create','sessions.get','sessions.resolve','sessions.preview','sessions.send','sessions.subscribe','sessions.unsubscribe','sessions.abort','sessions.patch','sessions.usage','sessions.reset','sessions.compact','sessions.delete'],
+  Chat: ['chat.send','chat.history','chat.abort','chat.inject'],
+  Agents: ['agents.list','agents.create','agents.update','agents.delete','agents.files.list','agents.files.get','agents.files.set','agent.identity.get','agent.wait'],
+  Models: ['models.list'],
+  Tools: ['tools.catalog','tools.effective'],
+  Skills: ['skills.status','skills.bins','skills.search','skills.detail','skills.install','skills.update'],
+  Channels: ['channels.status','channels.logout'],
+  Config: ['config.get','config.set','config.patch','config.apply','config.schema','config.schema.lookup'],
+  Cron: ['cron.list','cron.status','cron.add','cron.update','cron.remove','cron.run','cron.runs'],
+  TTS: ['tts.status','tts.providers'],
+  Talk: ['talk.config','talk.speak','talk.mode'],
+  Devices: ['device.pair.list','device.pair.approve','device.pair.reject','device.pair.remove'],
+  Nodes: ['node.list','node.pair.list','node.describe','node.rename','node.invoke'],
+  Approvals: ['exec.approvals.get','exec.approval.resolve'],
+  Secrets: ['secrets.reload','secrets.resolve'],
+  Wizard: ['wizard.start','wizard.next','wizard.cancel','wizard.status'],
+  Update: ['update.run'],
+  Logs: ['logs.tail','voicewake.get'],
+  Usage: ['usage.status','usage.cost'],
+  Doctor: ['doctor.memory.status'],
+  Wake: ['send','wake']
 };
 
-// ============================================================================
-// Gateway WebSocket Client
-// ============================================================================
+// === Param Templates ===
+</script>
+<script>
+const TPL = {
+  'health':'{}','status':'{}','gateway.identity.get':'{}','system-presence':'{}','last-heartbeat':'{}',
+  'sessions.list':'{\n  "limit": 10\n}',
+  'sessions.create':'{\n  "agentId": "default",\n  "label": "Test '+Date.now()+'"\n}',
+  'sessions.get':'{\n  "key": "agent:tester:main"\n}',
+  'sessions.resolve':'{\n  "key": "agent:tester:main"\n}',
+  'sessions.preview':'{\n  "keys": ["agent:tester:main"],\n  "maxChars": 200\n}',
+  'sessions.send':'{\n  "key": "agent:tester:main",\n  "message": "Hello!",\n  "thinking": "low"\n}',
+  'sessions.subscribe':'{\n  "key": "agent:tester:main"\n}',
+  'sessions.unsubscribe':'{\n  "key": "agent:tester:main"\n}',
+  'sessions.abort':'{\n  "key": "agent:tester:main"\n}',
+  'sessions.patch':'{\n  "key": "agent:tester:main",\n  "label": "Updated"\n}',
+  'sessions.usage':'{}',
+  'sessions.reset':'{\n  "key": "agent:tester:main",\n  "reason": "reset"\n}',
+  'sessions.compact':'{\n  "key": "agent:tester:main",\n  "maxLines": 100\n}',
+  'sessions.delete':'{\n  "key": "agent:tester:dashboard:xxx"\n}',
+  'chat.send':'{\n  "sessionKey": "agent:tester:main",\n  "message": "Hello!",\n  "thinking": "low",\n  "idempotencyKey": "msg-'+Date.now()+'"\n}',
+  'chat.history':'{\n  "sessionKey": "agent:tester:main",\n  "limit": 10\n}',
+  'chat.abort':'{\n  "sessionKey": "agent:tester:main"\n}',
+  'chat.inject':'{\n  "sessionKey": "agent:tester:main",\n  "message": "System context"\n}',
+  'agents.list':'{}',
+  'agents.create':'{\n  "name": "My Agent",\n  "workspace": "/tmp/test-agent"\n}',
+  'agents.update':'{\n  "agentId": "tester",\n  "name": "New Name"\n}',
+  'agents.delete':'{\n  "agentId": "my-agent"\n}',
+  'agents.files.list':'{\n  "agentId": "tester"\n}',
+  'agents.files.get':'{\n  "agentId": "tester",\n  "name": "SYSTEM.md"\n}',
+  'agents.files.set':'{\n  "agentId": "tester",\n  "name": "SYSTEM.md",\n  "content": "# Prompt"\n}',
+  'agent.identity.get':'{\n  "agentId": "tester"\n}',
+  'agent.wait':'{\n  "runId": "run-xxx"\n}',
+  'models.list':'{}',
+  'tools.catalog':'{\n  "agentId": "tester"\n}',
+  'tools.effective':'{\n  "sessionKey": "agent:tester:main"\n}',
+  'skills.status':'{\n  "agentId": "tester"\n}',
+  'skills.bins':'{}',
+  'skills.search':'{\n  "query": "web",\n  "limit": 10\n}',
+  'skills.detail':'{\n  "slug": "web-search"\n}',
+  'skills.install':'{\n  "source": "clawhub",\n  "slug": "web-search"\n}',
+  'skills.update':'{\n  "skillKey": "web-search",\n  "enabled": true\n}',
+  'channels.status':'{}',
+  'channels.logout':'{\n  "channel": "feishu"\n}',
+  'config.get':'{}','config.schema':'{}',
+  'config.set':'{\n  "raw": "gateway:\\n  port: 18789"\n}',
+  'config.patch':'{\n  "raw": "gateway:\\n  mode: local"\n}',
+  'config.apply':'{\n  "raw": "gateway:\\n  mode: local",\n  "restartDelayMs": 1000\n}',
+  'config.schema.lookup':'{\n  "path": "gateway"\n}',
+  'cron.list':'{}','cron.status':'{}',
+  'cron.add':'{\n  "name": "Test",\n  "schedule": {"kind":"cron","expr":"0 9 * * *"},\n  "sessionTarget": "main",\n  "wakeMode": "now",\n  "payload": {"kind":"agentTurn","message":"Hi"}\n}',
+  'cron.update':'{\n  "id": "xxx",\n  "patch": {"enabled": false}\n}',
+  'cron.remove':'{\n  "id": "xxx"\n}',
+  'cron.run':'{\n  "id": "xxx",\n  "mode": "force"\n}',
+  'cron.runs':'{\n  "limit": 20\n}',
+  'tts.status':'{}','tts.providers':'{}',
+  'talk.config':'{}',
+  'talk.speak':'{\n  "text": "Hello"\n}',
+  'talk.mode':'{\n  "enabled": true\n}',
+  'device.pair.list':'{}',
+  'device.pair.approve':'{\n  "requestId": "xxx"\n}',
+  'device.pair.reject':'{\n  "requestId": "xxx"\n}',
+  'device.pair.remove':'{\n  "deviceId": "xxx"\n}',
+  'node.list':'{}','node.pair.list':'{}',
+  'node.describe':'{\n  "nodeId": "xxx"\n}',
+  'node.rename':'{\n  "nodeId": "xxx",\n  "displayName": "My Node"\n}',
+  'node.invoke':'{\n  "nodeId": "xxx",\n  "command": "exec",\n  "params": {},\n  "idempotencyKey": "inv-'+Date.now()+'"\n}',
+  'exec.approvals.get':'{}',
+  'exec.approval.resolve':'{\n  "id": "xxx",\n  "decision": "approve"\n}',
+  'secrets.reload':'{}',
+  'secrets.resolve':'{\n  "commandName": "openai",\n  "targetIds": ["api-key"]\n}',
+  'wizard.start':'{\n  "mode": "local"\n}',
+  'wizard.next':'{\n  "sessionId": "xxx",\n  "answer": {"stepId":"s1","value":""}\n}',
+  'wizard.cancel':'{\n  "sessionId": "xxx"\n}',
+  'wizard.status':'{\n  "sessionId": "xxx"\n}',
+  'update.run':'{}',
+  'logs.tail':'{\n  "limit": 20\n}',
+  'voicewake.get':'{}',
+  'usage.status':'{}','usage.cost':'{}',
+  'doctor.memory.status':'{}',
+  'send':'{\n  "to": "user",\n  "message": "Hello!",\n  "idempotencyKey": "s-'+Date.now()+'"\n}',
+  'wake':'{\n  "mode": "now",\n  "text": "Test wake"\n}'
+};
 
-class GatewayClient {
-  constructor() {
-    this.ws = null;
-    this.connected = false;
-    this.requestId = 0;
-    this.pending = new Map();
-    this.listeners = new Map();
-  }
+// === WebSocket Client ===
+let ws=null, connected=false, reqId=0, pending=new Map(), evtHandlers={};
+// Streaming methods that produce server-push events after the initial response
+const STREAMING_METHODS=new Set(['chat.send','sessions.send','send','wake','agent']);
+// Collected stream events for the current call
+let streamEvents=[];
+let streamDone=false;
+let streamText='';
 
-  connect(url, authToken, deviceId) {
-    return new Promise((resolve, reject) => {
-      try {
-        this.ws = new WebSocket(url);
-
-        this.ws.onopen = () => console.log('WebSocket connected');
-        this.ws.onmessage = (e) => this.handleMessage(JSON.parse(e.data));
-        this.ws.onclose = () => { this.connected = false; this.emit('disconnected'); };
-        this.ws.onerror = (e) => reject(e);
-
-        this.once('hello-ok', (data) => { 
-          console.log('Received hello-ok:', data);
-          this.connected = true; 
-          resolve(data); 
-        });
-        this.once('connect.challenge', (payload) => { 
-          console.log('Received connect.challenge:', payload);
-          const nonce = payload?.nonce;
-          if (!nonce) {
-            console.error('No nonce in challenge payload');
-            reject(new Error('No nonce in challenge'));
-            return;
+function wsConnect(url,token){
+  return new Promise((ok,fail)=>{
+    ws=new WebSocket(url);
+    ws.onopen=()=>console.log('ws open');
+    ws.onclose=()=>{connected=false;render()};
+    ws.onerror=e=>fail(e);
+    ws.onmessage=e=>{
+      let f;try{f=JSON.parse(e.data)}catch{return}
+      if(f.type==='event'&&f.event==='connect.challenge'){
+        let nonce=f.payload?.nonce||'';
+        let authObj={token:token||''};
+        if(state.deviceToken)authObj.deviceToken=state.deviceToken;
+        let connectParams={minProtocol:3,maxProtocol:3,client:{id:'openclaw-control-ui',displayName:'API Tester',version:'1.0.0',platform:'web',mode:'ui'},role:'operator',scopes:['operator.read','operator.write','operator.admin','operator.approvals','operator.pairing'],auth:authObj};
+        wsSend('connect',connectParams).then(r=>{connected=true;ok(r);render()}).catch(fail);
+      }
+      // Collect streaming events (chat.event, sessions.event, etc.)
+      if(f.type==='event'&&f.event!=='connect.challenge'){
+        let p=f.payload||{};
+        streamEvents.push({event:f.event,state:p.state||'',seq:p.seq,ts:Date.now(),payload:p});
+        // Extract text content from chat deltas
+        if(f.event==='chat'){
+          let delta=p.delta||p.text||'';
+          if(typeof delta==='string'&&delta)streamText+=delta;
+          // content block deltas
+          if(p.content&&Array.isArray(p.content)){
+            for(let c of p.content){if(c.type==='text_delta'&&c.text)streamText+=c.text;if(c.type==='text'&&c.text)streamText+=c.text}
           }
-          this.sendConnect(nonce, authToken, deviceId); 
-        });
-      } catch (error) {
-        reject(error);
-      }
-    });
-  }
-
-  handleMessage(frame) {
-    console.log('Received frame:', JSON.stringify(frame));
-    if (frame.type === 'event') {
-      this.emit(frame.event, frame.payload);
-    } else if (frame.type === 'res') {
-      const pending = this.pending.get(frame.id);
-      if (pending) {
-        clearTimeout(pending.timeout);
-        this.pending.delete(frame.id);
-        // Check if this is a hello-ok response
-        if (frame.ok && frame.payload?.type === 'hello-ok') {
-          this.connected = true;
-          this.emit('hello-ok', frame.payload);
+          if(p.message){
+            let msg=p.message;
+            if(msg.content&&Array.isArray(msg.content)){
+              for(let c of msg.content){if(c.type==='text'&&c.text&&p.state==='delta')streamText+=c.text}
+            }
+          }
+          if(p.state==='final'){
+            // On final, try to extract full text
+            if(p.message?.content&&Array.isArray(p.message.content)){
+              let full='';for(let c of p.message.content){if(c.type==='text'&&c.text)full+=c.text}
+              if(full)streamText=full;
+            }
+            streamDone=true;
+          }
+          if(p.state==='error'||p.state==='aborted')streamDone=true;
         }
-        frame.ok ? pending.resolve(frame.payload) : pending.reject(frame.error);
+        if(f.event==='session.message'){
+          let msg=p.message||p;
+          if(msg.content&&Array.isArray(msg.content)){
+            for(let c of msg.content){if(c.type==='text'&&c.text)streamText+=c.text}
+          }
+        }
+        renderStreamPanel();
       }
-    }
-  }
-
-  sendConnect(nonce, authToken, deviceId) {
-    console.log('Sending connect with nonce:', nonce);
-    // Use gateway-client mode like the official ClawX app
-    const connectParams = {
-      minProtocol: 3, maxProtocol: 3,
-      client: { 
-        id: 'gateway-client',    // 关键：和ClawX app一样
-        displayName: 'Gateway API Tester',
-        version: '1.0.0', 
-        platform: 'web', 
-        mode: 'ui'               // 使用ui模式
-      },
-      role: 'operator',
-      scopes: ['operator.admin', 'operator.read', 'operator.write', 'operator.approvals', 'operator.pairing'],
-      auth: { 
-        token: authToken
+      if(f.type==='res'){
+        let p=pending.get(f.id);
+        if(p){clearTimeout(p.t);pending.delete(f.id);f.ok?p.ok(f.payload):p.fail(f.error||{message:'error'})}
       }
     };
-    console.log('Connect params:', JSON.stringify(connectParams));
-    
-    this.send('connect', connectParams).then(result => {
-      console.log('Connect result:', JSON.stringify(result));
-      // Check if auth is in the result
-      if (result && typeof result === 'object') {
-        const r = result;
-        if (r.auth) {
-          console.log('Auth granted:', JSON.stringify(r.auth));
-        } else {
-          console.log('No auth in result - scopes may be cleared');
-        }
-      }
-    }).catch(err => {
-      console.error('Connect error:', err);
-    });
-  }
+  });
+}
+function wsSend(method,params){
+  return new Promise((ok,fail)=>{
+    if(!ws||ws.readyState!==1)return fail(new Error('Not connected'));
+    let id='r-'+(++reqId);
+    let t=setTimeout(()=>{pending.delete(id);fail(new Error('Timeout'))},30000);
+    pending.set(id,{ok,fail,t});
+    ws.send(JSON.stringify({type:'req',id,method,params}));
+  });
+}
+function wsDisconnect(){if(ws)ws.close();ws=null;connected=false}
 
-  send(method, params) {
-    return new Promise((resolve, reject) => {
-      if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
-        reject(new Error('Not connected')); return;
-      }
-      const id = `req-${++this.requestId}`;
-      const timeout = setTimeout(() => { this.pending.delete(id); reject(new Error('Request timeout')); }, 30000);
-      this.pending.set(id, { resolve, reject, timeout });
-      this.ws.send(JSON.stringify({ type: 'req', id, method, params }));
-    });
-  }
-
-  on(event, listener) {
-    if (!this.listeners.has(event)) this.listeners.set(event, []);
-    this.listeners.get(event).push(listener);
-  }
-
-  once(event, listener) {
-    const wrapper = (data) => { this.off(event, wrapper); listener(data); };
-    this.on(event, wrapper);
-  }
-
-  emit(event, data) { (this.listeners.get(event) || []).forEach(h => h(data)); }
-  off(event, listener) { this.listeners.set(event, (this.listeners.get(event) || []).filter(h => h !== listener)); }
-  disconnect() { if (this.ws) this.ws.close(); }
+// === JSON Highlight ===
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function hl(o,d){
+  d=d||0;let p='  '.repeat(d);
+  if(o===null)return'<span class="json-null">null</span>';
+  if(typeof o==='boolean')return'<span class="json-bool">'+o+'</span>';
+  if(typeof o==='number')return'<span class="json-num">'+o+'</span>';
+  if(typeof o==='string')return'<span class="json-str">"'+esc(o)+'"</span>';
+  if(Array.isArray(o)){if(!o.length)return'[]';return'[\n'+o.map(i=>p+'  '+hl(i,d+1)).join(',\n')+'\n'+p+']'}
+  if(typeof o==='object'){let k=Object.keys(o);if(!k.length)return'{}';return'{\n'+k.map(k=>p+'  <span class="json-key">"'+esc(k)+'"</span>: '+hl(o[k],d+1)).join(',\n')+'\n'+p+'}'}
+  return String(o);
 }
 
-// ============================================================================
-// JSON Highlighter
-// ============================================================================
-
-function escapeHtml(str) {
-  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-function highlightJson(obj, indent = 0) {
-  const pad = '  '.repeat(indent);
-  if (obj === null) return '<span class="json-null">null</span>';
-  if (typeof obj === 'boolean') return `<span class="json-boolean">${obj}</span>`;
-  if (typeof obj === 'number') return `<span class="json-number">${obj}</span>`;
-  if (typeof obj === 'string') return `<span class="json-string">"${escapeHtml(obj)}"</span>`;
-  
-  if (Array.isArray(obj)) {
-    if (obj.length === 0) return '[]';
-    return `[\n${obj.map(i => `${pad}  ${highlightJson(i, indent + 1)}`).join(',\n')}\n${pad}]`;
-  }
-  
-  if (typeof obj === 'object') {
-    const keys = Object.keys(obj);
-    if (keys.length === 0) return '{}';
-    return `{\n${keys.map(k => `${pad}  <span class="json-key">"${escapeHtml(k)}"</span>: ${highlightJson(obj[k], indent + 1)}`).join(',\n')}\n${pad}}`;
-  }
-  return String(obj);
-}
-
-// ============================================================================
-// Method Documentation
-// ============================================================================
-
-const METHOD_DOCS = {
-  'sessions.list': { params: '{limit?, activeMinutes?, includeDerivedTitles?, includeLastMessage?, label?, agentId?, search?}', desc: 'List all sessions' },
-  'sessions.create': { params: '{key?, agentId?, label?, model?, parentSessionKey?, task?, message?}', desc: 'Create a new session' },
-  'sessions.send': { params: '{key, message, thinking?, attachments?, timeoutMs?}', desc: 'Send a message' },
-  'sessions.patch': { params: '{key, label?, thinkingLevel?, fastMode?, verboseLevel?, model?}', desc: 'Update session settings' },
-  'sessions.reset': { params: '{key, reason?}', desc: 'Reset session' },
-  'sessions.delete': { params: '{key, deleteTranscript?}', desc: 'Delete session' },
-  'chat.send': { params: '{key, message, thinking?, attachments?, timeoutMs?}', desc: 'Send chat message' },
-  'chat.abort': { params: '{key, runId?}', desc: 'Abort chat' },
-  'chat.history': { params: '{key, limit?}', desc: 'Get chat history' },
-  'config.get': { params: '-', desc: 'Get configuration' },
-  'config.set': { params: '{config}', desc: 'Set configuration' },
-  'config.patch': { params: '{patch}', desc: 'Patch configuration' },
-  'config.schema': { params: '-', desc: 'Get schema' },
-  'agents.list': { params: '-', desc: 'List agents' },
-  'tools.catalog': { params: '{agentId?}', desc: 'Get tool catalog' },
-  'skills.status': { params: '{agentId?}', desc: 'Get skills status' },
-  'models.list': { params: '-', desc: 'List models' },
-  'channels.status': { params: '-', desc: 'Get channel status' },
-  'health': { params: '-', desc: 'Health check' },
-  'status': { params: '-', desc: 'Full status' },
-  'usage.status': { params: '-', desc: 'Usage status' },
-  'doctor.memory.status': { params: '-', desc: 'Memory status' },
-  'logs.tail': { params: '{limit?, filter?}', desc: 'Tail logs' },
-  'cron.list': { params: '-', desc: 'List cron jobs' },
-  'node.list': { params: '-', desc: 'List nodes' },
-  'device.pair.list': { params: '-', desc: 'List paired devices' },
-  'wizard.start': { params: '{step?}', desc: 'Start wizard' },
-  'update.run': { params: '-', desc: 'Run update check' },
-  'wake': { params: '{text, immediate?}', desc: 'Schedule wake' },
-  'send': { params: '{to, message, channel?}', desc: 'Send message' },
-  'secrets.reload': { params: '-', desc: 'Reload secrets' },
-  'tts.status': { params: '-', desc: 'TTS status' },
-  'talk.config': { params: '-', desc: 'Talk config' },
-  'skills.bins': { params: '-', desc: 'Skills bins' }
+// === State ===
+let state={
+  page:'connect',
+  url:'ws://localhost:18789',token:'',deviceToken:'',deviceId:'',connectErr:'',connecting:false,
+  method:null,params:'{}',tab:'params',
+  response:null,loading:false,
+  history:[],search:''
 };
 
-// ============================================================================
-// Components
-// ============================================================================
+function setState(patch){Object.assign(state,patch);render()}
 
-function ConnectionForm({ onConnect, autoToken, autoDeviceId }) {
-  const [url, setUrl] = useState('ws://localhost:18789');
-  const [token, setToken] = useState(autoToken || '');
-  const [deviceId, setDeviceId] = useState(autoDeviceId || '');
-  const [connecting, setConnecting] = useState(false);
-  const [error, setError] = useState('');
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setConnecting(true);
-    setError('');
-    try {
-      await onConnect(url, token, deviceId);
-    } catch (err) {
-      setError(err.message || 'Failed to connect');
-    } finally {
-      setConnecting(false);
-    }
-  };
-
-  return (
-    <div className="container py-5">
-      <div className="row justify-content-center">
-        <div className="col-md-6">
-          <div className="card">
-            <div className="card-header"><i className="bi bi-plug me-2"></i>Connect to Gateway</div>
-            <div className="card-body">
-              <form onSubmit={handleSubmit}>
-                <div className="mb-3">
-                  <label className="form-label">Gateway URL</label>
-                  <input type="text" className="form-control" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="ws://localhost:18789" required />
-                </div>
-                <div className="mb-3">
-                  <label className="form-label">
-                    Auth Token
-                    {autoToken && <span className="badge bg-success ms-2">Auto-filled</span>}
-                  </label>
-                  <input type="password" className="form-control" value={token} onChange={(e) => setToken(e.target.value)} placeholder={autoToken ? "Token loaded" : "Enter auth token"} />
-                </div>
-                <div className="mb-3">
-                  <label className="form-label">Device ID (optional)</label>
-                  <input type="text" className="form-control" value={deviceId} onChange={(e) => setDeviceId(e.target.value)} placeholder="Auto-generated if empty" />
-                </div>
-                {error && <div className="alert alert-danger">{error}</div>}
-                <button type="submit" className="btn btn-primary w-100" disabled={connecting}>
-                  {connecting ? <><span className="loading-spinner me-2"></span>Connecting...</> : <><i className="bi bi-link me-2"></i>Connect</>}
-                </button>
-              </form>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+// === Render ===
+function render(){
+  const app=document.getElementById('app');
+  if(state.page==='connect'){app.innerHTML=renderConnect();bindConnect();return}
+  app.innerHTML=renderMain();bindMain();
 }
 
-// ============================================================================
-// Main App
-// ============================================================================
-
-function App() {
-  const [client, setClient] = useState(null);
-  const [connected, setConnected] = useState(false);
-  const [selectedMethod, setSelectedMethod] = useState(null);
-  const [paramsText, setParamsText] = useState('{}');
-  const [response, setResponse] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [history, setHistory] = useState([]);
-  const [activeTab, setActiveTab] = useState('params');
-  const [searchTerm, setSearchTerm] = useState('');
-
-  const handleConnect = async (url, token, deviceId) => {
-    const c = new GatewayClient();
-    await c.connect(url, token, deviceId);
-    setClient(c);
-    setConnected(true);
-  };
-
-  const handleDisconnect = () => {
-    if (client) { client.disconnect(); setClient(null); setConnected(false); setResponse(null); }
-  };
-
-  const handleCallMethod = async () => {
-    if (!client || !selectedMethod) return;
-    setLoading(true);
-    setActiveTab('response');
-    
-    let params = {};
-    try { params = JSON.parse(paramsText || '{}'); }
-    catch (e) { setResponse({ error: 'Invalid JSON: ' + e.message }); setLoading(false); return; }
-
-    const startTime = Date.now();
-    try {
-      const result = await client.send(selectedMethod, params);
-      const res = { success: true, data: result, duration: Date.now() - startTime, timestamp: new Date().toISOString() };
-      setResponse(res);
-      setHistory(prev => [{ method: selectedMethod, params, response: res, timestamp: res.timestamp }, ...prev.slice(0, 49)]);
-    } catch (error) {
-      const res = { success: false, error: { code: error.code || 'ERROR', message: error.message }, duration: Date.now() - startTime, timestamp: new Date().toISOString() };
-      setResponse(res);
-      setHistory(prev => [{ method: selectedMethod, params, response: res, timestamp: res.timestamp }, ...prev.slice(0, 49)]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const selectMethod = (method) => {
-    setSelectedMethod(method);
-    setParamsText('{}');
-    setResponse(null);
-    const templates = {
-      'sessions.list': '{\n  "limit": 10\n}',
-      'sessions.create': '{\n  "agentId": "default",\n  "label": "Test Session"\n}',
-      'sessions.send': '{\n  "key": "webchat:default:main",\n  "message": "Hello!"\n}',
-      'chat.send': '{\n  "key": "webchat:default:main",\n  "message": "Hello, how are you?"\n}',
-      'sessions.patch': '{\n  "key": "webchat:default:main",\n  "thinkingLevel": "high"\n}',
-      'logs.tail': '{\n  "limit": 20\n}',
-      'config.patch': '{\n  "patch": {}\n}',
-      'cron.add': '{\n  "spec": "*/5 * * * *",\n  "handler": "wake",\n  "params": {"text": "Hello"}\n}'
-    };
-    if (templates[method]) setParamsText(templates[method]);
-  };
-
-  const totalMethods = Object.values(API_CATEGORIES).reduce((a, c) => a + c.methods.length, 0);
-  const filteredCategories = Object.entries(API_CATEGORIES)
-    .map(([key, cat]) => ({ key, ...cat, methods: cat.methods.filter(m => m.includes(searchTerm.toLowerCase())) }))
-    .filter(c => c.methods.length > 0);
-
-  const autoToken = new URLSearchParams(window.location.search).get('token') || '';
-if (!connected) return <ConnectionForm onConnect={handleConnect} autoToken={autoToken} />;
-
-  const methodDoc = METHOD_DOCS[selectedMethod];
-
-  return (
-    <div className="min-vh-100">
-      <nav className="navbar navbar-dark mb-4">
-        <div className="container-fluid">
-          <span className="navbar-brand mb-0 h1"><i className="bi bi-terminal me-2"></i>Gateway API Tester</span>
-          <div className="d-flex align-items-center">
-            <span className="badge bg-light text-dark me-3"><span className="status-dot status-connected me-2"></span>Connected</span>
-            <button className="btn btn-outline-light btn-sm" onClick={handleDisconnect}>Disconnect</button>
-          </div>
-        </div>
-      </nav>
-
-      <div className="container-fluid px-4">
-        <div className="row">
-          {/* Sidebar */}
-          <div className="col-md-4 col-lg-3 mb-4">
-            <div className="card sidebar">
-              <div className="card-header">
-                <span><i className="bi bi-list-ul me-2"></i>API Methods ({totalMethods})</span>
-              </div>
-              <div className="card-body p-0">
-                <div className="p-3 border-bottom">
-                  <input type="text" className="form-control form-control-sm" placeholder="Search methods..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
-                </div>
-                <div className="method-list">
-                  {filteredCategories.map(({ key, name, icon, methods }) => (
-                    <div key={key}>
-                      <div className="category-header"><i className={`bi ${icon} me-1`}></i>{name}</div>
-                      {methods.map(method => (
-                        <div key={method} className={`method-item ${selectedMethod === method ? 'selected' : ''}`} onClick={() => selectMethod(method)}>
-                          <code className="small">{method}</code>
-                        </div>
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Main */}
-          <div className="col-md-8 col-lg-9">
-            <div className="card mb-4">
-              <div className="card-header d-flex justify-content-between align-items-center">
-                <div>
-                  {selectedMethod ? (
-                    <><i className="bi bi-lightning me-2"></i><code className="text-primary">{selectedMethod}</code>
-                    {methodDoc && <small className="text-muted ms-2">— {methodDoc.desc}</small>}</>
-                  ) : (
-                    <span className="text-muted"><i className="bi bi-arrow-left me-2"></i>Select a method</span>
-                  )}
-                </div>
-                {selectedMethod && (
-                  <button className="btn btn-primary btn-sm" onClick={handleCallMethod} disabled={loading}>
-                    {loading ? <><span className="loading-spinner me-2"></span>Calling...</> : <><i className="bi bi-play me-2"></i>Execute</>}
-                  </button>
-                )}
-              </div>
-              
-              {selectedMethod && (
-                <div className="card-body">
-                  {methodDoc && <div className="alert alert-info mb-3"><strong>Params:</strong> <code>{methodDoc.params}</code></div>}
-                  
-                  <ul className="nav nav-tabs mb-3">
-                    <li className="nav-item"><button className={`nav-link ${activeTab === 'params' ? 'active' : ''}`} onClick={() => setActiveTab('params')}><i className="bi bi-braces me-1"></i>Parameters</button></li>
-                    <li className="nav-item"><button className={`nav-link ${activeTab === 'response' ? 'active' : ''}`} onClick={() => setActiveTab('response')}><i className="bi bi-box-arrow-up-right me-1"></i>Response</button></li>
-                    <li className="nav-item"><button className={`nav-link ${activeTab === 'history' ? 'active' : ''}`} onClick={() => setActiveTab('history')}><i className="bi bi-clock-history me-1"></i>History ({history.length})</button></li>
-                  </ul>
-
-                  {activeTab === 'params' && (
-                    <div>
-                      <textarea className="form-control font-monospace" rows={10} value={paramsText} onChange={(e) => setParamsText(e.target.value)} placeholder='{"key": "value"}' />
-                      <div className="form-text">Enter JSON parameters</div>
-                    </div>
-                  )}
-
-                  {activeTab === 'response' && (
-                    <div>
-                      {response ? (
-                        <div className={`response-panel ${response.success ? 'response-success' : 'response-error'}`}>
-                          <div className="d-flex justify-content-between mb-2">
-                            <span className={response.success ? 'text-success' : 'text-danger'}>{response.success ? '✓ Success' : '✗ Error'}</span>
-                            <span className="text-muted">{response.duration}ms</span>
-                          </div>
-                          <pre dangerouslySetInnerHTML={{ __html: highlightJson(response.success ? response.data : response.error) }} />
-                        </div>
-                      ) : (
-                        <div className="alert alert-secondary">Click "Execute" to call the method</div>
-                      )}
-                    </div>
-                  )}
-
-                  {activeTab === 'history' && (
-                    <div>
-                      {history.length === 0 ? (
-                        <div className="alert alert-secondary">No history yet</div>
-                      ) : (
-                        <div className="list-group">
-                          {history.map((item, idx) => (
-                            <div key={idx} className="list-group-item list-group-item-action" onClick={() => { setSelectedMethod(item.method); setParamsText(JSON.stringify(item.params, null, 2)); setResponse(item.response); setActiveTab('response'); }}>
-                              <div className="d-flex justify-content-between">
-                                <div><code className="text-primary">{item.method}</code> <span className={`badge ${item.response.success ? 'bg-success' : 'bg-danger'}`}>{item.response.success ? 'OK' : 'ERR'}</span></div>
-                                <div className="text-muted small">{item.response.duration}ms</div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Quick Actions */}
-            <div className="card">
-              <div className="card-header"><i className="bi bi-lightning-fill me-2"></i>Quick Actions</div>
-              <div className="card-body">
-                <div className="d-flex flex-wrap gap-2">
-                  {[
-                    ['health', 'Health'], ['status', 'Status'], ['sessions.list', 'Sessions'],
-                    ['channels.status', 'Channels'], ['models.list', 'Models'], ['config.get', 'Config'],
-                    ['tools.catalog', 'Tools'], ['node.list', 'Nodes'], ['agents.list', 'Agents'],
-                    ['usage.status', 'Usage'], ['logs.tail', 'Logs'], ['cron.list', 'Cron']
-                  ].map(([method, label]) => (
-                    <button key={method} className="btn btn-outline-primary btn-sm quick-btn" onClick={() => selectMethod(method)}>{label}</button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+function renderConnect(){
+  return`<div class="connect-overlay"><div class="connect-card">
+    <h2>Connect to Gateway</h2>
+    <div class="form-group"><label>Gateway URL</label><input id="c-url" value="${esc(state.url)}" placeholder="ws://localhost:18789"></div>
+    <div class="form-group"><label>Gateway Auth Token ${state.token?'<span style="color:#22c55e;font-size:11px;margin-left:6px">Auto-filled</span>':''}</label><input id="c-token" value="${esc(state.token)}" placeholder="clawx-xxx"></div>
+    ${state.connectErr?'<div class="alert alert-err">'+esc(state.connectErr)+'</div>':''}
+    <button id="c-btn" class="btn btn-primary" style="width:100%" ${state.connecting?'disabled':''}>${state.connecting?'<span class="spinner"></span>Connecting...':'Connect'}</button>
+  </div></div>`;
 }
 
-// Render
-ReactDOM.createRoot(document.getElementById('root')).render(<App />);
-  </script>
+function bindConnect(){
+  const btn=document.getElementById('c-btn');
+  btn.onclick=async()=>{
+    state.url=document.getElementById('c-url').value;
+    state.token=document.getElementById('c-token').value;
+    setState({connecting:true,connectErr:''});
+    try{await wsConnect(state.url,state.token);setState({page:'main',connecting:false})}
+    catch(e){setState({connectErr:e.message||'Connection failed',connecting:false})}
+  };
+}
+
+function renderMain(){
+  let s=state.search.toLowerCase();
+  let sidebar='';
+  for(let[cat,methods]of Object.entries(CATS)){
+    let fm=methods.filter(m=>m.includes(s));
+    if(!fm.length)continue;
+    sidebar+=`<div class="cat-label">${esc(cat)}</div>`;
+    for(let m of fm)sidebar+=`<div class="method-item${state.method===m?' active':''}" data-m="${esc(m)}">${esc(m)}</div>`;
+  }
+  let total=Object.values(CATS).flat().length;
+  let content='';
+  if(state.method){
+    let tabsHtml=`<div class="tabs">
+      <div class="tab${state.tab==='params'?' active':''}" data-tab="params">Parameters</div>
+      <div class="tab${state.tab==='response'?' active':''}" data-tab="response">Response</div>
+      <div class="tab${state.tab==='history'?' active':''}" data-tab="history">History (${state.history.length})</div>
+    </div>`;
+    let body='';
+    if(state.tab==='params')body=`<textarea id="params-input">${esc(state.params)}</textarea><div style="font-size:12px;color:#94a3b8;margin-top:4px">JSON parameters</div>`;
+    else if(state.tab==='response'){
+      if(state.response){
+        let r=state.response;
+        body=`<div class="response-box ${r.ok?'ok':'err'}"><div style="margin-bottom:8px"><span style="color:${r.ok?'#22c55e':'#ef4444'}">${r.ok?'Success':'Error'}</span> <span style="color:#94a3b8;float:right">${r.ms}ms</span></div>${hl(r.ok?r.data:r.error)}</div>`;
+        // Add stream panel for streaming methods
+        if(r.streaming){
+          body+=`<div id="stream-panel" class="response-box ok" style="margin-top:10px;border-left-color:#8b5cf6"><span class="spinner"></span> Waiting for events...</div>`;
+        }
+      }else body='<div class="alert alert-info">Click Execute to call the method</div>';
+    }else{
+      if(!state.history.length)body='<div class="alert alert-info">No history yet</div>';
+      else body=state.history.map((h,i)=>`<div class="history-item" data-hi="${i}"><div><code>${esc(h.method)}</code> <span class="badge ${h.ok?'badge-ok':'badge-err'}">${h.ok?'OK':'ERR'}</span></div><span style="color:#94a3b8;font-size:12px">${h.ms}ms</span></div>`).join('');
+    }
+    content=`<div class="card" style="flex:1;display:flex;flex-direction:column">
+      <div class="card-header"><div><code style="color:#6366f1;font-size:15px">${esc(state.method)}</code></div>
+        <button id="exec-btn" class="btn btn-primary btn-sm" ${state.loading?'disabled':''}>${state.loading?'<span class="spinner"></span>Calling...':'Execute'}</button>
+      </div>
+      <div class="card-body" style="flex:1;overflow:auto">${tabsHtml}${body}</div>
+    </div>`;
+  }else{
+    content='<div class="card" style="flex:1;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:15px">Select a method from the sidebar</div>';
+  }
+  let quickBtns=['health','status','sessions.list','agents.list','models.list','channels.status','config.get','tools.catalog','logs.tail','cron.list','usage.status','doctor.memory.status'].map(m=>`<button class="btn btn-outline btn-sm" data-qm="${m}">${m}</button>`).join('');
+
+  return`<div class="navbar"><h1>Gateway API Tester</h1><div><span class="status-dot dot-on"></span>Connected <button id="dc-btn" class="btn btn-sm" style="background:rgba(255,255,255,.2);color:#fff;margin-left:12px">Disconnect</button></div></div>
+  <div class="container">
+    <div class="sidebar">
+      <div class="sidebar-header"><input id="search-input" placeholder="Search methods..." value="${esc(state.search)}"></div>
+      <div class="method-list" id="method-list">${sidebar}</div>
+    </div>
+    <div class="main">
+      ${content}
+      <div class="card"><div class="card-header">Quick Actions</div><div class="card-body"><div class="quick-bar">${quickBtns}</div></div></div>
+    </div>
+  </div>`;
+}
+
+function bindMain(){
+  document.getElementById('dc-btn').onclick=()=>{wsDisconnect();setState({page:'connect'})};
+  document.getElementById('search-input').oninput=e=>setState({search:e.target.value});
+  document.querySelectorAll('.method-item').forEach(el=>el.onclick=()=>selectMethod(el.dataset.m));
+  document.querySelectorAll('[data-qm]').forEach(el=>el.onclick=()=>selectMethod(el.dataset.qm));
+  document.querySelectorAll('.tab').forEach(el=>el.onclick=()=>setState({tab:el.dataset.tab}));
+  document.querySelectorAll('.history-item').forEach(el=>el.onclick=()=>{
+    let h=state.history[+el.dataset.hi];
+    setState({method:h.method,params:JSON.stringify(h.params,null,2),response:{ok:h.ok,data:h.data,error:h.error,ms:h.ms},tab:'response'});
+  });
+  let eb=document.getElementById('exec-btn');
+  if(eb)eb.onclick=execMethod;
+  let pi=document.getElementById('params-input');
+  if(pi)pi.onchange=e=>{state.params=e.target.value};
+}
+
+function selectMethod(m){setState({method:m,params:TPL[m]||'{}',response:null,tab:'params'})}
+
+async function execMethod(){
+  if(!state.method||state.loading)return;
+  let params;
+  let pi=document.getElementById('params-input');
+  if(pi)state.params=pi.value;
+  try{params=JSON.parse(state.params||'{}')}catch(e){setState({response:{ok:false,error:{message:'Invalid JSON: '+e.message},ms:0},tab:'response'});return}
+
+  // Reset stream state
+  streamEvents=[];streamDone=false;streamText='';
+
+  let isStreaming=STREAMING_METHODS.has(state.method);
+
+  // For chat.send, auto-subscribe to session message events first
+  if(state.method==='chat.send'&&params.sessionKey){
+    try{await wsSend('sessions.messages.subscribe',{key:params.sessionKey})}catch(e){console.log('subscribe failed:',e)}
+  }
+  if(state.method==='sessions.send'&&params.key){
+    try{await wsSend('sessions.messages.subscribe',{key:params.key})}catch(e){console.log('subscribe failed:',e)}
+  }
+
+  setState({loading:true,tab:'response'});
+  let t0=Date.now();
+  try{
+    let data=await wsSend(state.method,params);
+    let ms=Date.now()-t0;
+    let entry={method:state.method,params,ok:true,data,ms,streaming:isStreaming};
+    state.response={ok:true,data,ms,streaming:isStreaming};
+    state.loading=false;
+    state.history=[entry,...state.history.slice(0,49)];
+    render();
+    // For streaming methods, keep updating the stream panel as events arrive
+    if(isStreaming){
+      renderStreamPanel();
+    }
+  }catch(e){
+    let ms=Date.now()-t0;
+    let err=typeof e==='object'?e:{message:String(e)};
+    let entry={method:state.method,params,ok:false,error:err,ms};
+    setState({response:{ok:false,error:err,ms},loading:false,history:[entry,...state.history.slice(0,49)]});
+  }
+}
+
+// Incrementally update the stream panel without full re-render
+function renderStreamPanel(){
+  let el=document.getElementById('stream-panel');
+  if(!el)return;
+  let evtCount=streamEvents.length;
+  let statusLabel=streamDone?'Done':'Streaming...';
+  let statusColor=streamDone?'#22c55e':'#f59e0b';
+  let html=`<div style="margin-bottom:8px;display:flex;justify-content:space-between"><span style="color:${statusColor}">${streamDone?'':'<span class="spinner"></span>'}${statusLabel}</span><span style="color:#94a3b8">${evtCount} events</span></div>`;
+  // Show AI reply text
+  if(streamText){
+    html+=`<div style="background:#0f172a;border-radius:6px;padding:12px;margin-bottom:10px;white-space:pre-wrap;line-height:1.6;color:#f1f5f9">${esc(streamText)}</div>`;
+  }
+  // Show error message if chat errored
+  let chatErr=streamEvents.find(e=>e.event==='chat'&&e.state==='error');
+  if(chatErr&&chatErr.payload){
+    let errMsg=chatErr.payload.errorMessage||chatErr.payload.error||JSON.stringify(chatErr.payload);
+    html+=`<div style="background:#450a0a;border-radius:6px;padding:10px;margin-bottom:10px;color:#fca5a5;font-size:13px">Error: ${esc(typeof errMsg==='string'?errMsg:JSON.stringify(errMsg))}</div>`;
+  }
+  // Event log
+  if(evtCount>0){
+    html+=`<div style="font-size:11px;color:#64748b;margin-bottom:4px">Event Log:</div>`;
+    let shown=streamEvents.slice(-30);
+    for(let ev of shown){
+      let stateColor=ev.state==='delta'?'#60a5fa':ev.state==='final'?'#22c55e':ev.state==='error'?'#ef4444':'#94a3b8';
+      let detail='';
+      // Show useful payload info
+      if(ev.event==='chat'&&ev.payload){
+        if(ev.state==='error')detail=' - '+(ev.payload.errorMessage||'');
+        else if(ev.state==='delta'){
+          let txt=ev.payload.delta||'';
+          if(!txt&&ev.payload.message?.content){
+            for(let c of ev.payload.message.content){if(c.type==='text')txt+=c.text||''}
+          }
+          if(txt)detail=' "'+txt.slice(0,60)+(txt.length>60?'...':'')+'"';
+        }
+      }
+      if(ev.event==='session.message'&&ev.payload?.role)detail=' role:'+ev.payload.role;
+      html+=`<div style="font-size:11px;padding:2px 0;color:#94a3b8"><span style="color:#8b5cf6">${esc(ev.event)}</span> <span style="color:${stateColor}">${esc(ev.state||'')}</span>${ev.seq!=null?' seq:'+ev.seq:''}<span style="color:#64748b">${esc(detail)}</span></div>`;
+    }
+    if(streamEvents.length>30)html+=`<div style="font-size:11px;color:#64748b">... ${streamEvents.length-30} more</div>`;
+  }
+  el.innerHTML=html;
+  // Auto-scroll
+  el.scrollTop=el.scrollHeight;
+}
+
+// Boot: auto-fetch token then render
+(async()=>{
+  try{
+    let r=await fetch('/api/token');
+    if(r.ok){
+      let d=await r.json();
+      if(d.token)state.token=d.token;
+      if(d.deviceToken)state.deviceToken=d.deviceToken;
+      if(d.deviceId)state.deviceId=d.deviceId;
+    }
+  }catch(e){/* server.py not running, no auto-fill */}
+  render();
+})();
+</script>
 </body>
 </html>
